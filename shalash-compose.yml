@@ -110,9 +110,12 @@ services:
         container_name: loki
         hostname: loki
         restart: unless-stopped
+        user: $PUID:$PGID
+        command:
+            - "-config.file=/etc/loki/config.yaml"
         volumes:
-            - $OPDIR/loki/data:/loki/data
-            - $OPDIR/loki/config/loki-config.yaml:/config.yaml:ro
+            - $OPDIR/loki/data:/loki
+            - $OPDIR/loki/config/loki-config.yaml:/etc/loki/config.yaml:ro
         ports:
             - 3100:3100
         environment:
