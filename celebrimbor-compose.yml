@@ -1,7 +1,14 @@
+x-logging: &default-logging
+    driver: json-file
+    options:
+        max-size: "50m"
+        max-file: "3"
+
 services:
     # Monitoring & Updates
     node-exporter:
         image: prom/node-exporter:v1.10.2
+        logging: *default-logging
         container_name: node-exporter
         restart: unless-stopped
         ports:
@@ -17,8 +24,25 @@ services:
         environment:
             TZ: $TZ
 
+    alloy:
+        image: grafana/alloy:v1.15.0
+        logging: *default-logging
+        container_name: alloy
+        restart: unless-stopped
+        command: ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data"]
+        volumes:
+            - $OPDIR/valinor/alloy/config.alloy:/etc/alloy/config.alloy:ro
+            - $OPDIR/alloy/data:/var/lib/alloy/data
+            - /var/log/journal:/var/log/journal:ro
+            - /etc/machine-id:/etc/machine-id:ro
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        environment:
+            TZ: $TZ
+            HOST_LABEL: celebrimbor
+
     cadvisor:
         image: gcr.io/cadvisor/cadvisor:v0.55.1
+        logging: *default-logging
         container_name: cadvisor
         restart: unless-stopped
         ports:
@@ -34,6 +58,7 @@ services:
 
     smartctl:
         image: matusnovak/prometheus-smartctl:v2.5.0
+        logging: *default-logging
         container_name: smartctl
         restart: unless-stopped
         ports:
@@ -42,6 +67,7 @@ services:
 
     nut:
         image: instantlinux/nut-upsd:2.8.3-r2
+        logging: *default-logging
         container_name: nut
         restart: unless-stopped
         environment:
@@ -63,6 +89,7 @@ services:
     # Media
     rtorrent:
         image: crazymax/rtorrent-rutorrent:4.2.9-0.9.8-0.13.8
+        logging: *default-logging
         container_name: rtorrent
         restart: unless-stopped
         ports:
@@ -82,6 +109,7 @@ services:
 
     prowlarr:
         image: lscr.io/linuxserver/prowlarr:2.3.0
+        logging: *default-logging
         container_name: prowlarr
         hostname: prowlarr
         restart: unless-stopped
@@ -96,6 +124,7 @@ services:
 
     sonarr:
         image: lscr.io/linuxserver/sonarr:4.0.17
+        logging: *default-logging
         container_name: sonarr
         hostname: sonarr
         restart: unless-stopped
@@ -111,6 +140,7 @@ services:
 
     radarr:
         image: lscr.io/linuxserver/radarr:6.1.1
+        logging: *default-logging
         container_name: radarr
         hostname: radarr
         restart: unless-stopped
@@ -126,6 +156,7 @@ services:
 
     calibre-app:
         image: lscr.io/linuxserver/calibre:7.23.0
+        logging: *default-logging
         container_name: calibre-app
         hostname: calibre-app
         restart: unless-stopped
@@ -144,6 +175,7 @@ services:
 
     calibre-web:
         image: ghcr.io/linuxserver/calibre-web:0.6.26
+        logging: *default-logging
         container_name: calibre-web
         hostname: calibre-web
         restart: unless-stopped
@@ -161,6 +193,7 @@ services:
 
     nextcloud:
         image: lscr.io/linuxserver/nextcloud:33.0.2
+        logging: *default-logging
         container_name: nextcloud
         hostname: nextcloud
         restart: unless-stopped
@@ -180,6 +213,7 @@ services:
 
     nextcloud-postgres:
         image: postgres:18.3
+        logging: *default-logging
         shm_size: 1g # https://stackoverflow.com/questions/56751565
         container_name: nextcloud-postgres
         hostname: nextcloud-postgres
@@ -194,6 +228,7 @@ services:
 
     syncthing:
         image: syncthing/syncthing:2.0
+        logging: *default-logging
         container_name: syncthing
         hostname: syncthing
         restart: unless-stopped
@@ -211,6 +246,7 @@ services:
     # Other
     homeassistant:
         image: lscr.io/linuxserver/homeassistant:2026.4.1
+        logging: *default-logging
         container_name: homeassistant
         hostname: homeassistant
         restart: unless-stopped
@@ -230,6 +266,7 @@ services:
 
     mosquitto:
         image: eclipse-mosquitto:2.0.22
+        logging: *default-logging
         container_name: mosquitto
         restart: unless-stopped
         ports:
@@ -243,6 +280,7 @@ services:
 
     zigbee2mqtt:
         image: koenkk/zigbee2mqtt:2.10.1
+        logging: *default-logging
         container_name: zigbee2mqtt
         restart: unless-stopped
         ports:
@@ -254,6 +292,7 @@ services:
 
     frigate:
         image: ghcr.io/blakeblackshear/frigate:0.17.1
+        logging: *default-logging
         container_name: frigate
         hostname: frigate
         restart: unless-stopped

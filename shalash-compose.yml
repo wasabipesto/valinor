@@ -1,7 +1,14 @@
+x-logging: &default-logging
+    driver: json-file
+    options:
+        max-size: "50m"
+        max-file: "3"
+
 services:
     # Networking & Static Sites
     nginx:
         image: lscr.io/linuxserver/nginx:1.28.3
+        logging: *default-logging
         container_name: nginx
         hostname: nginx
         restart: unless-stopped
@@ -18,6 +25,7 @@ services:
     # Monitoring
     prometheus:
         image: prom/prometheus:v3.11.0
+        logging: *default-logging
         container_name: prometheus
         restart: unless-stopped
         ports:
@@ -36,6 +44,7 @@ services:
 
     node-exporter:
         image: prom/node-exporter:v1.10.2
+        logging: *default-logging
         container_name: node-exporter
         hostname: node-exporter
         restart: unless-stopped
@@ -53,6 +62,7 @@ services:
 
     cadvisor:
         image: gcr.io/cadvisor/cadvisor:v0.55.1
+        logging: *default-logging
         container_name: cadvisor
         hostname: cadvisor
         restart: unless-stopped
@@ -69,6 +79,7 @@ services:
 
     ping-exporter:
         image: czerwonk/ping_exporter:v1.2.0
+        logging: *default-logging
         container_name: ping-exporter
         restart: unless-stopped
         ports:
@@ -78,6 +89,7 @@ services:
 
     nginx-exporter:
         image: quay.io/martinhelmich/prometheus-nginxlog-exporter:v1.11.0
+        logging: *default-logging
         container_name: nginx-exporter
         restart: unless-stopped
         ports:
@@ -96,17 +108,23 @@ services:
 
     alloy:
         image: grafana/alloy:v1.15.0
+        logging: *default-logging
         container_name: alloy
         restart: unless-stopped
+        command: ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data"]
         volumes:
-            - $OPDIR/prometheus/config/alloy-config.alloy:/etc/alloy/config.alloy:ro
+            - $OPDIR/valinor/alloy/config.alloy:/etc/alloy/config.alloy:ro
+            - $OPDIR/alloy/data:/var/lib/alloy/data
             - /var/log/journal:/var/log/journal:ro
             - /etc/machine-id:/etc/machine-id:ro
+            - /var/run/docker.sock:/var/run/docker.sock:ro
         environment:
             TZ: $TZ
+            HOST_LABEL: shalash
 
     loki:
         image: grafana/loki:3.7.1
+        logging: *default-logging
         container_name: loki
         hostname: loki
         restart: unless-stopped
@@ -123,6 +141,7 @@ services:
 
     grafana:
         image: grafana/grafana-oss:12.4.2
+        logging: *default-logging
         container_name: grafana
         hostname: grafana
         restart: unless-stopped
@@ -137,6 +156,7 @@ services:
 
     changedetection:
         image: ghcr.io/dgtlmoon/changedetection.io:0.54.8
+        logging: *default-logging
         container_name: changedetection
         hostname: changedetection
         restart: unless-stopped
@@ -150,6 +170,7 @@ services:
 
     tautulli:
         image: lscr.io/linuxserver/tautulli:2.17.0
+        logging: *default-logging
         container_name: tautulli
         hostname: tautulli
         restart: unless-stopped
@@ -164,6 +185,7 @@ services:
 
     overseerr:
         image: sctx/overseerr:1.35.0
+        logging: *default-logging
         container_name: overseerr
         restart: unless-stopped
         ports:
@@ -177,6 +199,7 @@ services:
 
     freshrss:
         image: freshrss/freshrss:1.28.1
+        logging: *default-logging
         container_name: freshrss
         hostname: freshrss
         restart: unless-stopped
@@ -193,6 +216,7 @@ services:
 
     rss-bridge:
         image: rssbridge/rss-bridge:2023-09-24
+        logging: *default-logging
         container_name: rss-bridge
         hostname: rss-bridge
         restart: unless-stopped
@@ -207,6 +231,7 @@ services:
 
     open-webui:
         image: ghcr.io/open-webui/open-webui:v0.9.6
+        logging: *default-logging
         container_name: open-webui
         hostname: open-webui
         restart: unless-stopped
@@ -221,6 +246,7 @@ services:
     # IRC
     soju:
         image: codeberg.org/emersion/soju:v0.10.1
+        logging: *default-logging
         container_name: soju
         restart: unless-stopped
         ports:
@@ -245,6 +271,7 @@ services:
     # Nice
     nice-postgres:
         image: postgres:18.1
+        logging: *default-logging
         shm_size: 1g # https://stackoverflow.com/questions/56751565
         container_name: nice-postgres
         hostname: nice-postgres
@@ -277,6 +304,7 @@ services:
 
     nice-postgrest:
         image: postgrest/postgrest:v13.0.8
+        logging: *default-logging
         container_name: nice-postgrest
         hostname: nice-postgrest
         restart: unless-stopped
@@ -291,6 +319,7 @@ services:
 
     nice-pgbackups:
         image: prodrigestivill/postgres-backup-local:18
+        logging: *default-logging
         container_name: nice-pgbackups
         restart: always
         user: $PUID:$PGID
@@ -313,6 +342,7 @@ services:
     # Themis
     themis-postgres:
         image: pgvector/pgvector:pg18
+        logging: *default-logging
         container_name: themis-postgres
         restart: always
         environment:
@@ -331,6 +361,7 @@ services:
 
     themis-postgrest:
         image: postgrest/postgrest:${PGRST_VERSION:-v12.2.0}
+        logging: *default-logging
         container_name: postgrest
         restart: always
         environment:
@@ -349,6 +380,7 @@ services:
 
     themis-pgbackups:
         image: prodrigestivill/postgres-backup-local:18
+        logging: *default-logging
         container_name: pgbackups
         restart: always
         environment:
@@ -384,6 +416,7 @@ services:
 
     sandiego-postgres:
         image: postgres:18.1
+        logging: *default-logging
         shm_size: 1g # https://stackoverflow.com/questions/56751565
         container_name: sandiego-postgres
         hostname: sandiego-postgres
@@ -397,6 +430,7 @@ services:
 
     sandiego-postgrest:
         image: postgrest/postgrest:v13.0.8
+        logging: *default-logging
         container_name: sandiego-postgrest
         hostname: sandiego-postgrest
         restart: unless-stopped
@@ -410,6 +444,7 @@ services:
 
     sandiego-pgbackups:
         image: prodrigestivill/postgres-backup-local:18
+        logging: *default-logging
         container_name: sandiego-pgbackups
         restart: always
         user: $PUID:$PGID

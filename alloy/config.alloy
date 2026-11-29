@@ -1,0 +1,105 @@
+// Grafana Alloy — log shipping for every valinor host.
+// Identical on all hosts; the only per-host input is the HOST_LABEL environment variable
+// (set in the host's compose file). Ships two sources to Loki on shalash:
+//   1. the systemd journal   -> labels: host unit ident level transport job=systemd
+//   2. docker container logs -> labels: host container service job=docker
+// Deploy: add the alloy stanza (see any *-compose.yml) with HOST_LABEL=<hostname>, then `just update && just up alloy`.
+// Config change: commit, `just update` on each host, then `docker kill -s HUP alloy` (a `just up` alone will not
+// restart a container whose compose definition is unchanged). Syntax check:
+//   docker run --rm -v $PWD/alloy/config.alloy:/c.alloy:ro grafana/alloy:v1.15.0 fmt /c.alloy
+
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+// ---------------------------------------------------------------- journal
+loki.relabel "journal" {
+  forward_to = []
+
+  // host = the journal entry's own _HOSTNAME (the real machine, not this container)
+  rule {
+    source_labels = ["__journal__hostname"]
+    target_label  = "host"
+  }
+  // unit, with per-login session scopes collapsed so they do not create a stream each
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+  rule {
+    source_labels = ["unit"]
+    regex         = "session-[0-9]+\\.scope"
+    replacement   = "session.scope"
+    target_label  = "unit"
+  }
+  // ident = syslog identifier (sudo, sshd, kernel, CRON ...), falling back to the process name
+  rule {
+    source_labels = ["__journal__comm"]
+    target_label  = "ident"
+  }
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    regex         = "(.+)"
+    target_label  = "ident"
+  }
+  // level = journald priority keyword: emerg alert crit err warning notice info debug
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+  // transport = kernel | journal | stdout | syslog | audit
+  rule {
+    source_labels = ["__journal__transport"]
+    target_label  = "transport"
+  }
+}
+
+loki.source.journal "system" {
+  forward_to    = [loki.write.default.receiver]
+  relabel_rules = loki.relabel.journal.rules
+  path          = "/var/log/journal"
+  max_age       = "12h"
+  labels        = { job = "systemd" }
+}
+
+// ---------------------------------------------------------------- docker containers
+discovery.docker "local" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "30s"
+}
+
+discovery.relabel "docker" {
+  targets = discovery.docker.local.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  rule {
+    target_label = "host"
+    replacement  = sys.env("HOST_LABEL")
+  }
+  rule {
+    target_label = "job"
+    replacement  = "docker"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.docker.output
+  forward_to = [loki.write.default.receiver]
+}
+
+// ---------------------------------------------------------------- destination
+loki.write "default" {
+  endpoint {
+    url = "http://shalash.neon-locrian.ts.net:3100/loki/api/v1/push"
+  }
+}
