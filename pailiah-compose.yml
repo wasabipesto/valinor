@@ -16,7 +16,7 @@ services:
             PGID: $PGID
 
     endlessh:
-        image: shizunge/endlessh-go:20230625-3
+        image: shizunge/endlessh-go:2026.0730.0
         container_name: endlessh
         restart: unless-stopped
         ports:
@@ -28,6 +28,7 @@ services:
             - -v=1
             - -enable_prometheus
             - -geoip_supplier=ip-api
+            - -prometheus_clean_unseen_seconds=2592000
         cap_add:
             - NET_BIND_SERVICE
 
