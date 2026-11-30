@@ -73,6 +73,11 @@ services:
         container_name: cadvisor
         hostname: cadvisor
         restart: unless-stopped
+        command:
+            - "--docker_only=true"
+            - "--store_container_labels=false"
+            - "--whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project"
+            - "--disable_metrics=advtcp,cpu_topology,cpuset,hugetlb,memory_numa,referenced_memory,resctrl,sched,tcp,udp,cpu_load,disk"
         ports:
             - 8080:8080
         volumes:
