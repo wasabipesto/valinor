@@ -230,7 +230,7 @@ services:
             PGID: $PGID
 
     open-webui:
-        image: ghcr.io/open-webui/open-webui:v0.9.6
+        image: ghcr.io/open-webui/open-webui:v0.13.5
         logging: *default-logging
         container_name: open-webui
         hostname: open-webui
