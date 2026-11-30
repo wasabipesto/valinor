@@ -6,7 +6,7 @@ x-logging: &default-logging
 
 services:
     node-exporter:
-        image: prom/node-exporter:v1.10.2
+        image: prom/node-exporter:v1.13.1
         logging: *default-logging
         container_name: node-exporter
         hostname: node-exporter
