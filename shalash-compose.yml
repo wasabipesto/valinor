@@ -107,7 +107,7 @@ services:
             ENDPOINT_URL: https://status.wasabipesto.com/api/push/BVkRChC75QmplJPcwrujvTze94695UlQ
 
     alloy:
-        image: grafana/alloy:v1.15.0
+        image: grafana/alloy:v1.22.0
         logging: *default-logging
         container_name: alloy
         restart: unless-stopped
