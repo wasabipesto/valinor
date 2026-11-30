@@ -123,7 +123,7 @@ services:
             PGID: $PGID
 
     sonarr:
-        image: lscr.io/linuxserver/sonarr:4.0.17
+        image: lscr.io/linuxserver/sonarr:4.0.20
         logging: *default-logging
         container_name: sonarr
         hostname: sonarr
