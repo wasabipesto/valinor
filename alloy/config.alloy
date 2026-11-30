@@ -9,7 +9,7 @@
 //   docker run --rm -v $PWD/alloy/config.alloy:/c.alloy:ro grafana/alloy:v1.15.0 fmt /c.alloy
 
 logging {
-  level  = "info"
+  level  = "warn"
   format = "logfmt"
 }
 
@@ -59,7 +59,7 @@ loki.source.journal "system" {
   forward_to    = [loki.write.default.receiver]
   relabel_rules = loki.relabel.journal.rules
   path          = "/var/log/journal"
-  max_age       = "12h"
+  max_age       = "168h"
   labels        = { job = "systemd" }
 }
 
@@ -72,6 +72,12 @@ discovery.docker "local" {
 discovery.relabel "docker" {
   targets = discovery.docker.local.targets
 
+  // never tail our own container: a shipping error would otherwise log a line that gets shipped again
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/alloy"
+    action        = "drop"
+  }
   rule {
     source_labels = ["__meta_docker_container_name"]
     regex         = "/(.*)"
