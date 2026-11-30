@@ -1,0 +1,41 @@
+x-logging: &default-logging
+    driver: json-file
+    options:
+        max-size: "50m"
+        max-file: "3"
+
+services:
+    # Monitoring
+    node-exporter:
+        image: prom/node-exporter:v1.10.2
+        logging: *default-logging
+        container_name: node-exporter
+        restart: unless-stopped
+        ports:
+            - 9100:9100
+        command:
+            - "--path.procfs=/host/proc"
+            - "--path.sysfs=/host/sys"
+            - "--path.rootfs=/rootfs"
+        volumes:
+            - /proc:/host/proc:ro
+            - /sys:/host/sys:ro
+            - /:/rootfs:ro
+        environment:
+            TZ: $TZ
+
+    alloy:
+        image: grafana/alloy:v1.15.0
+        logging: *default-logging
+        container_name: alloy
+        restart: unless-stopped
+        command: ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data"]
+        volumes:
+            - $OPDIR/valinor/alloy/config.alloy:/etc/alloy/config.alloy:ro
+            - $OPDIR/alloy/data:/var/lib/alloy/data
+            - /var/log/journal:/var/log/journal:ro
+            - /etc/machine-id:/etc/machine-id:ro
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        environment:
+            TZ: $TZ
+            HOST_LABEL: timbre
