@@ -25,7 +25,7 @@ services:
             TZ: $TZ
 
     alloy:
-        image: grafana/alloy:v1.15.0
+        image: grafana/alloy:v1.22.0
         logging: *default-logging
         container_name: alloy
         restart: unless-stopped
