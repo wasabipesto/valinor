@@ -190,18 +190,17 @@ services:
             PGID: $PGID
 
     overseerr:
-        image: sctx/overseerr:1.35.0
+        image: ghcr.io/seerr-team/seerr:v3.5.2
         logging: *default-logging
         container_name: overseerr
         restart: unless-stopped
+        init: true
         ports:
             - 5055:5055
         volumes:
             - $OPDIR/overseerr:/app/config
         environment:
             TZ: $TZ
-            PUID: $PUID
-            PGID: $PGID
 
     freshrss:
         image: freshrss/freshrss:1.28.1
