@@ -12,7 +12,8 @@ services:
         container_name: node-exporter
         restart: unless-stopped
         ports:
-            - 9100:9100
+            # tailnet only: timbre's eth0 has a public address and docker-published ports bypass host firewalls
+            - ${TAILNET_IP:?set TAILNET_IP in .env}:9100:9100
         command:
             - "--path.procfs=/host/proc"
             - "--path.sysfs=/host/sys"
