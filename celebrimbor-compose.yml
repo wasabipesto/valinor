@@ -225,6 +225,9 @@ services:
         restart: unless-stopped
         volumes:
             - $OPDIR/nextcloud/postgres_data:/var/lib/postgresql
+            # create the file on the host first, or docker makes a directory here and postgres won't start
+            - $OPDIR/nextcloud/postgres_config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+        command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
         environment:
             TZ: $TZ
             POSTGRES_USER: nextcloud
