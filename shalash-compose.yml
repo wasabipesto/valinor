@@ -223,7 +223,7 @@ services:
             INTERNAL_HOST_ALLOWLIST: changedetection:5000
 
     rss-bridge:
-        image: rssbridge/rss-bridge:2023-09-24
+        image: rssbridge/rss-bridge:2026-09-30
         logging: *default-logging
         container_name: rss-bridge
         hostname: rss-bridge
