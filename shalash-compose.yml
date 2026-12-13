@@ -88,6 +88,7 @@ services:
         logging: *default-logging
         container_name: ping-exporter
         restart: unless-stopped
+        command: ["--log.level=warn"] # info logs every DNS target add/remove (~320k lines/day)
         ports:
             - 9427:9427
         volumes:
@@ -201,6 +202,7 @@ services:
             - $OPDIR/overseerr:/app/config
         environment:
             TZ: $TZ
+            LOG_LEVEL: info # default is debug
 
     freshrss:
         image: freshrss/freshrss:1.31.0
@@ -309,6 +311,7 @@ services:
             ROCKET_ADDRESS: "0.0.0.0"
             DATABASE_URL: $NICE_DATABASE_URL
             RUST_LOG: warn,nice_api=info,nice_api::helpers=warn
+            NO_COLOR: "1"
 
     nice-postgrest:
         image: postgrest/postgrest:v16.8

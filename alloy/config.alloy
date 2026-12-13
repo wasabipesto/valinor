@@ -2,11 +2,12 @@
 // Identical on all hosts; the only per-host input is the HOST_LABEL environment variable
 // (set in the host's compose file). Ships two sources to Loki on shalash:
 //   1. the systemd journal   -> labels: host unit ident level transport job=systemd
-//   2. docker container logs -> labels: host container service job=docker
+//   2. docker container logs -> labels: host container service job=docker; ANSI colours stripped,
+//      postgres severities mapped to structured metadata level=
 // Deploy: add the alloy stanza (see any *-compose.yml) with HOST_LABEL=<hostname>, then `just update && just up alloy`.
 // Config change: commit, `just update` on each host, then `docker kill -s HUP alloy` (a `just up` alone will not
 // restart a container whose compose definition is unchanged). Syntax check:
-//   docker run --rm -v $PWD/alloy/config.alloy:/c.alloy:ro grafana/alloy:v1.15.0 fmt /c.alloy
+//   docker run --rm -v $PWD/alloy/config.alloy:/c.alloy:ro grafana/alloy:v1.22.1 fmt /c.alloy
 
 logging {
   level  = "warn"
@@ -100,7 +101,35 @@ discovery.relabel "docker" {
 loki.source.docker "containers" {
   host       = "unix:///var/run/docker.sock"
   targets    = discovery.relabel.docker.output
+  forward_to = [loki.process.docker.receiver]
+}
+
+loki.process "docker" {
   forward_to = [loki.write.default.receiver]
+
+  // strip ANSI colour codes (nice-api, zigbee2mqtt, seerr, ...) so lines read cleanly and
+  // Loki's level detection can see "info"/"warn"/"error" instead of "\x1b[32minfo"
+  stage.replace {
+    expression = `(\x1b\[[0-9;]*m)`
+    replace    = ""
+  }
+
+  // postgres: "2026-12-13 17:14:08.712 EST [30] LOG:  checkpoint ..." -> structured metadata level=info.
+  // Loki does not recognise postgres severities on its own, so every postgres line was detected_level=unknown.
+  stage.match {
+    selector = `{job="docker"} |~ "^[0-9-]+ [0-9:.]+ [^ ]+ [[][0-9]+[]] (DEBUG[1-5]|LOG|INFO|NOTICE|WARNING|ERROR|FATAL|PANIC):"`
+
+    stage.regex {
+      expression = `^[0-9-]+ [0-9:.]+ [^ ]+ [[][0-9]+[]] (?P<pg_severity>[A-Z0-9]+):`
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ if eq .pg_severity "LOG" "INFO" "NOTICE" }}info{{ else if eq .pg_severity "WARNING" }}warn{{ else if eq .pg_severity "ERROR" }}error{{ else if eq .pg_severity "FATAL" }}fatal{{ else if eq .pg_severity "PANIC" }}critical{{ else }}debug{{ end }}`
+    }
+    stage.structured_metadata {
+      values = { level = "" }
+    }
+  }
 }
 
 // ---------------------------------------------------------------- destination
