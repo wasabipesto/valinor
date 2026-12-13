@@ -219,9 +219,11 @@ services:
             PUID: $PUID
             PGID: $PGID
             CRON_MIN: 13,43
+            # FreshRSS 1.30+ blocks feeds on private addresses; allow the local changedetection RSS feed
+            INTERNAL_HOST_ALLOWLIST: changedetection:5000
 
     rss-bridge:
-        image: rssbridge/rss-bridge:2023-09-24
+        image: rssbridge/rss-bridge:2026-09-30
         logging: *default-logging
         container_name: rss-bridge
         hostname: rss-bridge
@@ -309,7 +311,7 @@ services:
             DATABASE_URL: $NICE_DATABASE_URL
 
     nice-postgrest:
-        image: postgrest/postgrest:v13.0.8
+        image: postgrest/postgrest:v16.8
         logging: *default-logging
         container_name: nice-postgrest
         hostname: nice-postgrest
@@ -347,7 +349,7 @@ services:
 
     # Themis
     themis-postgres:
-        image: pgvector/pgvector:pg18
+        image: pgvector/pgvector:1.0.0-pg18
         logging: *default-logging
         container_name: themis-postgres
         restart: always
@@ -366,7 +368,7 @@ services:
             retries: 3
 
     themis-postgrest:
-        image: postgrest/postgrest:v12.2.0
+        image: postgrest/postgrest:v16.8
         logging: *default-logging
         container_name: postgrest
         restart: always
@@ -435,7 +437,7 @@ services:
             POSTGRES_PASSWORD: $SANDIEGO_POSTGRES_PASSWORD
 
     sandiego-postgrest:
-        image: postgrest/postgrest:v13.0.8
+        image: postgrest/postgrest:v16.8
         logging: *default-logging
         container_name: sandiego-postgrest
         hostname: sandiego-postgrest

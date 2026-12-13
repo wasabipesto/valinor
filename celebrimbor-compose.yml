@@ -71,7 +71,7 @@ services:
         privileged: true
 
     nut:
-        image: instantlinux/nut-upsd:2.8.3-r2
+        image: instantlinux/nut-upsd:2.8.5-r1
         logging: *default-logging
         container_name: nut
         restart: unless-stopped
