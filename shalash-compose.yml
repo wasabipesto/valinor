@@ -24,7 +24,7 @@ services:
 
     # Monitoring
     prometheus:
-        image: prom/prometheus:v3.11.0
+        image: prom/prometheus:v3.16.0
         logging: *default-logging
         container_name: prometheus
         restart: unless-stopped
