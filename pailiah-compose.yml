@@ -206,20 +206,6 @@ services:
             PGID: $PGID
             CRON_MIN: 13,43
 
-    rss-bridge:
-        image: rssbridge/rss-bridge:2023-09-24
-        container_name: rss-bridge
-        hostname: rss-bridge
-        restart: unless-stopped
-        ports:
-            - 3060:80
-        volumes:
-            - $OPDIR/freshrss/bridge:/config
-        environment:
-            TZ: $TZ
-            PUID: $PUID
-            PGID: $PGID
-
     # Games
     foundry-kirkwall:
         image: felddy/foundryvtt:13.351
