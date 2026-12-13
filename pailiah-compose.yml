@@ -69,7 +69,7 @@ services:
             TZ: $TZ
 
     cadvisor:
-        image: gcr.io/cadvisor/cadvisor:v0.55.1
+        image: ghcr.io/google/cadvisor:v0.61.1
         container_name: cadvisor
         hostname: cadvisor
         restart: unless-stopped
@@ -137,7 +137,7 @@ services:
         command: -config.file=/etc/loki/local-config.yaml
 
     grafana:
-        image: grafana/grafana-oss:12.4.3
+        image: grafana/grafana:12.4.17
         container_name: grafana
         hostname: grafana
         restart: unless-stopped
