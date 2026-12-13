@@ -219,6 +219,8 @@ services:
             PUID: $PUID
             PGID: $PGID
             CRON_MIN: 13,43
+            # FreshRSS 1.30+ blocks feeds on private addresses; allow the local changedetection RSS feed
+            INTERNAL_HOST_ALLOWLIST: changedetection:5000
 
     rss-bridge:
         image: rssbridge/rss-bridge:2023-09-24
