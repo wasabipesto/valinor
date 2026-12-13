@@ -203,7 +203,7 @@ services:
             TZ: $TZ
 
     freshrss:
-        image: freshrss/freshrss:1.28.1
+        image: freshrss/freshrss:1.31.0
         logging: *default-logging
         container_name: freshrss
         hostname: freshrss
