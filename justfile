@@ -1,6 +1,10 @@
 # Common commands for dealing with docker compose configurations.
 
+# Set config file path for this host
 config_file := join(justfile_directory(), shell("hostname") + "-compose.yml")
+
+# Hide podman compatability warning logs
+export PODMAN_COMPOSE_WARNING_LOGS := "false"
 
 # List commands, default
 default:
