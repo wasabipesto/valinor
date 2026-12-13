@@ -347,7 +347,7 @@ services:
 
     # Themis
     themis-postgres:
-        image: pgvector/pgvector:pg18
+        image: pgvector/pgvector:1.0.0-pg18
         logging: *default-logging
         container_name: themis-postgres
         restart: always
