@@ -62,7 +62,7 @@ services:
             TZ: $TZ
 
     cadvisor:
-        image: gcr.io/cadvisor/cadvisor:v0.55.1
+        image: ghcr.io/google/cadvisor:v0.61.1
         logging: *default-logging
         container_name: cadvisor
         hostname: cadvisor
@@ -146,7 +146,7 @@ services:
             TZ: $TZ
 
     grafana:
-        image: grafana/grafana-oss:12.4.3
+        image: grafana/grafana:12.4.17
         logging: *default-logging
         container_name: grafana
         hostname: grafana

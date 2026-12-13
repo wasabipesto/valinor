@@ -41,7 +41,7 @@ services:
             HOST_LABEL: celebrimbor
 
     cadvisor:
-        image: gcr.io/cadvisor/cadvisor:v0.55.1
+        image: ghcr.io/google/cadvisor:v0.61.1
         logging: *default-logging
         container_name: cadvisor
         restart: unless-stopped
