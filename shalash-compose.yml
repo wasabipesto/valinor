@@ -146,7 +146,7 @@ services:
             TZ: $TZ
 
     grafana:
-        image: grafana/grafana:12.4.17
+        image: grafana/grafana:13.4.0
         logging: *default-logging
         container_name: grafana
         hostname: grafana
