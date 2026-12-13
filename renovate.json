@@ -1,42 +1,62 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:base"
+    "config:recommended"
   ],
   "timezone": "America/New_York",
   "schedule": ["before 6am"],
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "docker-compose": {
-    "fileMatch": [
-      ".*compose.ya?ml$"
+    "managerFilePatterns": [
+      "/.*compose.ya?ml$/"
     ]
   },
   "packageRules": [
     {
-      "packagePatterns": ["\\/linuxserver\\/"],
-      "versionScheme": "regex:^(?<compatibility>[\\w\\-]*?)\\-?(?<major>v?\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)[\\-\\.]?(?<build>\\w+)?$",
+      "matchPackageNames": ["/\\/linuxserver\\//"],
+      "versioning": "regex:^(?<compatibility>[\\w\\-]*?)\\-?(?<major>v?\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)[\\-\\.]?(?<build>\\w+)?$",
       "allowedVersions": "!/nightly$|develop$|development$/"
     },
     {
-      "packagePatterns": ["calibre-web"],
+      "matchPackageNames": ["/calibre-web/"],
       "allowedVersions": "<=1"
     },
     {
-      "packagePatterns": ["kasm"],
+      "matchPackageNames": ["/kasm/"],
       "allowedVersions": "!/^1\\.120|develop$/"
     },
     {
-      "packagePatterns": ["readarr"],
+      "matchPackageNames": ["/readarr/"],
       "allowedVersions": "/-develop$/"
     },
     {
-      "packagePatterns": ["sonarr"],
+      "matchPackageNames": ["/sonarr/"],
       "allowedVersions": "!/-v4$|-nightly$|-develop$/"
     },
     {
-      "packagePatterns": ["tautulli"],
+      "matchPackageNames": ["/tautulli/"],
       "allowedVersions": "<2000"
+    },
+    {
+      "description": "rss-bridge publishes date tags (YYYY-MM-DD) alongside sha-* tags",
+      "matchPackageNames": ["rssbridge/rss-bridge"],
+      "versioning": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
+    },
+    {
+      "description": "nut-upsd tags are <NUT version>-r<revision>; skip the bare and -N variants",
+      "matchPackageNames": ["instantlinux/nut-upsd"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-r(?<build>\\d+)$"
+    },
+    {
+      "description": "rtorrent-rutorrent tags are <ruTorrent>-<rTorrent>[-<libtorrent>]; version on ruTorrent",
+      "matchPackageNames": ["crazymax/rtorrent-rutorrent"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-\\d+\\.\\d+\\.\\d+){1,2}$"
+    },
+    {
+      "description": "PostgREST moved from vX.Y.Z to vX.Y tags at v14",
+      "matchPackageNames": ["postgrest/postgrest"],
+      "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$"
     }
   ]
 }
