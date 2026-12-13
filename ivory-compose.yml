@@ -30,6 +30,7 @@ services:
             - /proc:/host/proc:ro
             - /sys:/host/sys:ro
             - /:/rootfs:ro
+            - /run/udev/data:/run/udev/data:ro # device properties for the diskstats collector
         environment:
             TZ: $TZ
             PUID: $PUID
