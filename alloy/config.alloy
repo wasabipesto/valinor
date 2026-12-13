@@ -1,9 +1,10 @@
 // Grafana Alloy — log shipping for every valinor host.
 // Identical on all hosts; the only per-host input is the HOST_LABEL environment variable
-// (set in the host's compose file). Ships two sources to Loki on shalash:
+// (set in the host's compose file). Ships three sources to Loki on shalash:
 //   1. the systemd journal   -> labels: host unit ident level transport job=systemd
 //   2. docker container logs -> labels: host container service job=docker; ANSI colours stripped,
 //      postgres severities mapped to structured metadata level=
+//   3. log files mounted at /var/log/apps/<container>/ -> labels: host container filename job=file
 // Deploy: add the alloy stanza (see any *-compose.yml) with HOST_LABEL=<hostname>, then `just update && just up alloy`.
 // Config change: commit, `just update` on each host, then `docker kill -s HUP alloy` (a `just up` alone will not
 // restart a container whose compose definition is unchanged). Syntax check:
@@ -57,11 +58,22 @@ loki.relabel "journal" {
 }
 
 loki.source.journal "system" {
-  forward_to    = [loki.write.default.receiver]
+  forward_to    = [loki.process.journal.receiver]
   relabel_rules = loki.relabel.journal.rules
   path          = "/var/log/journal"
   max_age       = "168h"
   labels        = { job = "systemd" }
+}
+
+loki.process "journal" {
+  forward_to = [loki.write.default.receiver]
+
+  // rootless podman hosts (eventeo): the podman API service writes an access-log line to the journal
+  // for every Docker-API call, including discovery.docker's poll every 30 s (~17k lines/day of noise)
+  stage.drop {
+    source = ""
+    expression = `^@ - - \[[^]]+\] "[A-Z]+ /v[0-9.]+/`
+  }
 }
 
 // ---------------------------------------------------------------- docker containers
@@ -125,6 +137,63 @@ loki.process "docker" {
     stage.template {
       source   = "level"
       template = `{{ if eq .pg_severity "LOG" "INFO" "NOTICE" }}info{{ else if eq .pg_severity "WARNING" }}warn{{ else if eq .pg_severity "ERROR" }}error{{ else if eq .pg_severity "FATAL" }}fatal{{ else if eq .pg_severity "PANIC" }}critical{{ else }}debug{{ end }}`
+    }
+    stage.structured_metadata {
+      values = { level = "" }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- log files
+// For logs an app only writes to disk. Each host's compose file mounts the folder read-only at
+// /var/log/apps/<container>/; hosts without mounts match nothing. Access logs are skipped.
+//   labels -> host container filename job=file
+local.file_match "apps" {
+  path_targets = [{
+    "__path__"         = "/var/log/apps/**/*.log",
+    "__path_exclude__" = "/var/log/apps/**/access.log",
+    "job"              = "file",
+  }]
+  sync_period = "30s"
+}
+
+discovery.relabel "apps" {
+  targets = local.file_match.apps.targets
+
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/var/log/apps/([^/]+)/.*"
+    target_label  = "container"
+  }
+  rule {
+    target_label = "host"
+    replacement  = sys.env("HOST_LABEL")
+  }
+}
+
+loki.source.file "apps" {
+  targets       = discovery.relabel.apps.output
+  forward_to    = [loki.process.files.receiver]
+  tail_from_end = true // on first sight of a file, ship only new lines (no backlog burst)
+}
+
+loki.process "files" {
+  forward_to = [loki.write.default.receiver]
+
+  // Nextcloud application log: one JSON object per line, numeric level 0-4, its own timestamp
+  stage.match {
+    selector = `{job="file", filename=~".*/nextcloud[.]log"}`
+
+    stage.json {
+      expressions = { nc_level = "level", nc_time = "time" }
+    }
+    stage.timestamp {
+      source = "nc_time"
+      format = "RFC3339"
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ if eq .nc_level "0" }}debug{{ else if eq .nc_level "1" }}info{{ else if eq .nc_level "2" }}warn{{ else if eq .nc_level "3" }}error{{ else if eq .nc_level "4" }}fatal{{ else }}unknown{{ end }}`
     }
     stage.structured_metadata {
       values = { level = "" }
