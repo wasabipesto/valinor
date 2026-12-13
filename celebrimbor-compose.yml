@@ -250,7 +250,7 @@ services:
 
     # Other
     homeassistant:
-        image: lscr.io/linuxserver/homeassistant:2026.4.1
+        image: lscr.io/linuxserver/homeassistant:2026.12.2
         logging: *default-logging
         container_name: homeassistant
         hostname: homeassistant
