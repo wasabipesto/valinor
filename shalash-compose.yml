@@ -190,18 +190,19 @@ services:
             PGID: $PGID
 
     overseerr:
-        image: sctx/overseerr:1.35.0
+        # Overseerr is archived; Seerr is its successor and migrates the config on first start
+        image: ghcr.io/seerr-team/seerr:v3.5.2
         logging: *default-logging
         container_name: overseerr
         restart: unless-stopped
+        init: true
         ports:
             - 5055:5055
         volumes:
+            # Must be owned by UID 1000 (the image's node user)
             - $OPDIR/overseerr:/app/config
         environment:
             TZ: $TZ
-            PUID: $PUID
-            PGID: $PGID
 
     freshrss:
         image: freshrss/freshrss:1.28.1
