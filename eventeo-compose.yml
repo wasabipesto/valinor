@@ -14,7 +14,7 @@ x-logging: &default-logging
 
 services:
     node-exporter:
-        image: prom/node-exporter:v1.10.2
+        image: prom/node-exporter:v1.13.1
         logging: *default-logging
         container_name: node-exporter
         hostname: node-exporter
@@ -35,7 +35,7 @@ services:
             PGID: $PGID
 
     alloy:
-        image: grafana/alloy:v1.15.0
+        image: grafana/alloy:v1.22.1
         logging: *default-logging
         container_name: alloy
         restart: unless-stopped
