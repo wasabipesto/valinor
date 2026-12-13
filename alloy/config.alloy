@@ -19,6 +19,15 @@ logging {
 loki.relabel "journal" {
   forward_to = []
 
+  // podman's journald log driver (the default for rootless podman, e.g. ivory) also writes container
+  // output to the journal; those lines already arrive through loki.source.docker, so skip them here.
+  // This also keeps Alloy's own output out of the journal path (it is dropped from the docker path).
+  rule {
+    source_labels = ["__journal_container_name"]
+    regex         = ".+"
+    action        = "drop"
+  }
+
   // host = the journal entry's own _HOSTNAME (the real machine, not this container)
   rule {
     source_labels = ["__journal__hostname"]
@@ -69,10 +78,10 @@ loki.process "journal" {
   forward_to = [loki.write.default.receiver]
 
   // rootless podman hosts (eventeo): the podman API service writes an access-log line to the journal
-  // for every Docker-API call, including discovery.docker's poll every 30 s (~17k lines/day of noise)
+  // for every Docker-API call ("GET /v1.41/...", "HEAD /_ping"), including discovery.docker's poll every 30 s
   stage.drop {
     source = ""
-    expression = `^@ - - \[[^]]+\] "[A-Z]+ /v[0-9.]+/`
+    expression = `^@ - - \[[^]]+\] "[A-Z]+ /`
   }
 }
 

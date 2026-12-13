@@ -1,0 +1,54 @@
+# ivory: Hetzner VPS (public IPv4), rootless podman 5.4 as `claude` (uid 1000)
+# Prerequisites (linger, podman.socket and podman-restart are already set up on ivory):
+#   sudo usermod -a -G systemd-journal claude   # needed for the system journal; the user journal is readable already
+#   systemctl --user enable --now podman.socket podman-restart.service
+# Needs in .env:
+#   OPDIR=, TZ=, PUID=, PGID=, PODMAN_SOCK=/run/user/1000/podman/podman.sock, TAILNET_IP=100.109.36.42
+# Prometheus on shalash needs a scrape target for ivory.neon-locrian.ts.net:9100 (its config is not in this repo).
+
+x-logging: &default-logging
+    driver: json-file
+    options:
+        max-size: "50m"
+        max-file: "3"
+
+services:
+    node-exporter:
+        image: prom/node-exporter:v1.13.1
+        logging: *default-logging
+        container_name: node-exporter
+        hostname: node-exporter
+        restart: unless-stopped
+        ports:
+            # tailnet only: ivory's eth0 has a public address
+            - ${TAILNET_IP:?set TAILNET_IP in .env}:9100:9100
+        command:
+            - "--path.procfs=/host/proc"
+            - "--path.sysfs=/host/sys"
+            - "--path.rootfs=/rootfs"
+        volumes:
+            - /proc:/host/proc:ro
+            - /sys:/host/sys:ro
+            - /:/rootfs:ro
+        environment:
+            TZ: $TZ
+            PUID: $PUID
+            PGID: $PGID
+
+    alloy:
+        image: grafana/alloy:v1.22.1
+        logging: *default-logging
+        container_name: alloy
+        restart: unless-stopped
+        annotations:
+            run.oci.keep_original_groups: "1"
+        command: ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data"]
+        volumes:
+            - $OPDIR/valinor/alloy/config.alloy:/etc/alloy/config.alloy:ro
+            - $OPDIR/alloy/data:/var/lib/alloy/data
+            - /var/log/journal:/var/log/journal:ro
+            - /etc/machine-id:/etc/machine-id:ro
+            - $PODMAN_SOCK:/var/run/docker.sock:ro
+        environment:
+            TZ: $TZ
+            HOST_LABEL: ivory
