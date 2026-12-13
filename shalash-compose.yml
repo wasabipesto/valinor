@@ -308,6 +308,7 @@ services:
         environment:
             ROCKET_ADDRESS: "0.0.0.0"
             DATABASE_URL: $NICE_DATABASE_URL
+            RUST_LOG: warn,nice_api=info,nice_api::helpers=warn
 
     nice-postgrest:
         image: postgrest/postgrest:v16.8
