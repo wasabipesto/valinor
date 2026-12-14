@@ -316,7 +316,7 @@ services:
             PGRST_JWT_SECRET: $NICE_JWT_SECRET
 
     nice-pgbackups:
-        image: prodrigestivill/postgres-backup-local:18
+        image: prodrigestivill/postgres-backup-local:19
         logging: *default-logging
         container_name: nice-pgbackups
         restart: always
@@ -377,7 +377,7 @@ services:
                 condition: service_healthy
 
     themis-pgbackups:
-        image: prodrigestivill/postgres-backup-local:18
+        image: prodrigestivill/postgres-backup-local:19
         logging: *default-logging
         container_name: pgbackups
         restart: always
@@ -441,7 +441,7 @@ services:
             PGRST_JWT_SECRET: $SANDIEGO_JWT_SECRET
 
     sandiego-pgbackups:
-        image: prodrigestivill/postgres-backup-local:18
+        image: prodrigestivill/postgres-backup-local:19
         logging: *default-logging
         container_name: sandiego-pgbackups
         restart: always
