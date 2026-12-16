@@ -182,7 +182,7 @@ services:
             PGID: $PGID
 
     calibre-web:
-        image: ghcr.io/linuxserver/calibre-web:0.6.27
+        image: ghcr.io/linuxserver/calibre-web:0.6.28
         logging: *default-logging
         container_name: calibre-web
         hostname: calibre-web
