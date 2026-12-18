@@ -226,7 +226,7 @@ services:
             INTERNAL_HOST_ALLOWLIST: changedetection:5000
 
     open-webui:
-        image: ghcr.io/open-webui/open-webui:v0.14.0
+        image: ghcr.io/open-webui/open-webui:v0.14.3
         logging: *default-logging
         container_name: open-webui
         hostname: open-webui
