@@ -151,7 +151,7 @@ services:
             GF_PATHS_CONFIG: /var/lib/grafana/grafana.ini
 
     changedetection:
-        image: ghcr.io/dgtlmoon/changedetection.io:0.71.3
+        image: ghcr.io/dgtlmoon/changedetection.io:0.71.4
         container_name: changedetection
         hostname: changedetection
         restart: unless-stopped
