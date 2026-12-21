@@ -96,7 +96,7 @@ services:
 
     # Media
     rtorrent:
-        image: crazymax/rtorrent-rutorrent:5.3.25-0.16.28
+        image: crazymax/rtorrent-rutorrent:5.3.29-0.16.29
         logging: *default-logging
         container_name: rtorrent
         restart: unless-stopped
