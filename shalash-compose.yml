@@ -86,7 +86,7 @@ services:
             TZ: $TZ
 
     ping-exporter:
-        image: czerwonk/ping_exporter:1.3.2
+        image: czerwonk/ping_exporter:1.3.3
         logging: *default-logging
         container_name: ping-exporter
         restart: unless-stopped
