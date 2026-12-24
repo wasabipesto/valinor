@@ -147,7 +147,7 @@ services:
             PGID: $PGID
 
     radarr:
-        image: lscr.io/linuxserver/radarr:7.0.3
+        image: lscr.io/linuxserver/radarr:7.1.2
         logging: *default-logging
         container_name: radarr
         hostname: radarr
