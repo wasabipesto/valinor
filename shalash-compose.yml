@@ -301,7 +301,7 @@ services:
             NO_COLOR: "1"
 
     nice-postgrest:
-        image: postgrest/postgrest:v16.8
+        image: postgrest/postgrest:v18.0
         logging: *default-logging
         container_name: nice-postgrest
         hostname: nice-postgrest
@@ -358,7 +358,7 @@ services:
             retries: 3
 
     themis-postgrest:
-        image: postgrest/postgrest:v16.8
+        image: postgrest/postgrest:v18.0
         logging: *default-logging
         container_name: postgrest
         restart: always
@@ -427,7 +427,7 @@ services:
             POSTGRES_PASSWORD: $SANDIEGO_POSTGRES_PASSWORD
 
     sandiego-postgrest:
-        image: postgrest/postgrest:v16.8
+        image: postgrest/postgrest:v18.0
         logging: *default-logging
         container_name: sandiego-postgrest
         hostname: sandiego-postgrest
