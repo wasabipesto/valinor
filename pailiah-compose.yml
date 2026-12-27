@@ -69,7 +69,7 @@ services:
             TZ: $TZ
 
     cadvisor:
-        image: ghcr.io/google/cadvisor:v0.61.1
+        image: ghcr.io/google/cadvisor:v0.62.0
         container_name: cadvisor
         hostname: cadvisor
         restart: unless-stopped
