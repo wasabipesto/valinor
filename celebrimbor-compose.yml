@@ -290,7 +290,7 @@ services:
             TZ: $TZ
 
     zigbee2mqtt:
-        image: koenkk/zigbee2mqtt:2.14.4
+        image: koenkk/zigbee2mqtt:2.15.0
         logging: *default-logging
         container_name: zigbee2mqtt
         restart: unless-stopped
